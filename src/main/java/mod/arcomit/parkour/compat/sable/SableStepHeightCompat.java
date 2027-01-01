@@ -54,4 +54,17 @@ public final class SableStepHeightCompat {
 		if (currentHeight < maximumHeight) return Math.min(increment, maximumHeight - currentHeight);
 		return increment;
 	}
+
+	/**
+	 * Sable 2.0.7 rejects a sweep whose exit time equals 1.0 ({@code exitT < 1.0}).
+	 * Expand the configured step limit by a tiny tolerance so an obstacle matching the
+	 * exact configured height still clears the strict bound without permitting taller blocks.
+	 */
+	public static float sweepStepLimit(Entity entity, float maxStepHeight) {
+		return isEnabled(entity) ? sweepStepLimit(maxStepHeight) : maxStepHeight;
+	}
+
+	static float sweepStepLimit(float maxStepHeight) {
+		return maxStepHeight > 0.0F ? maxStepHeight + 1.0E-4F : maxStepHeight;
+	}
 }

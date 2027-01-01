@@ -6,6 +6,8 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "SubLevelEntityCollisionMixin",
+    "SubLevelEntityCollisionLegacyStepMixin",
+    "SubLevelEntityCollisionSweepStepMixin",
     "EntityStepMixin",
     "ServerPlayerPoseMixin"
   ],

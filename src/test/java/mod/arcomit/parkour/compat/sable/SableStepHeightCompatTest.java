@@ -93,6 +93,19 @@ class SableStepHeightCompatTest {
 		assertEquals(1, heights.stream().filter(height -> height == 1.0).count());
 	}
 
+	@Test
+	void sweepStepLimitClearsExactHeightWithoutAllowingOverheightObstacles() {
+		for (float maximum : new float[]{0.6F, 1.0F, 1.1F, 1.5F}) {
+			double sweepLimit = SableStepHeightCompat.sweepStepLimit(maximum);
+			assertTrue(maximum / sweepLimit < 1.0,
+					"An obstacle matching the configured limit must satisfy Sable 2.0.7's exitT < 1.0 check");
+			assertFalse((maximum + 0.001) / sweepLimit < 1.0,
+					"A taller obstacle must still fail Sable 2.0.7's exitT < 1.0 check");
+		}
+		assertEquals(0.0F, SableStepHeightCompat.sweepStepLimit(0.0F));
+		assertEquals(-0.5F, SableStepHeightCompat.sweepStepLimit(-0.5F));
+	}
+
 	private static List<Double> testedHeights(double maximum) {
 		List<Double> heights = new ArrayList<>();
 		for (double height = 0; height <= maximum;

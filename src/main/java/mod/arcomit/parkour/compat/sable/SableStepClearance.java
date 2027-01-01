@@ -53,6 +53,34 @@ public final class SableStepClearance {
 	}
 
 	/**
+	 * Reject unsafe native step proposals before the solver commits upward displacement.
+	 *
+	 * @return {@code true} if the proposed step is clear or has no upward rise;
+	 * {@code false} after restoring {@code motion} to {@code before} when blocked
+	 */
+	public static boolean validateProposedStep(Entity entity, AABB bounds, Quaterniondc orientation,
+			Vector3dc center, Vector3dc before, Vector3dc mtv, Vector3dc normal, Vector3dc up,
+			Vector3d motion, LevelAccelerator accel, SubLevel subLevel, Pose3dc pose) {
+		if (motion.y <= before.y() + 1.0E-7) {
+			return true;
+		}
+		// Horizontal contact can be resolved before the smaller ground contact.
+		// Query from the grounded reference height instead of treating unresolved
+		// downward input as existing penetration. Native collision resolution
+		// still owns the actual motion; the full head clearance remains checked.
+		double pendingGroundCorrection = SableStepHeightCompat.groundedStepReferenceCorrection(
+				before, mtv, up);
+		Vector3d baseline = new Vector3d(center).add(before).add(mtv).fma(pendingGroundCorrection, up)
+				.add(SableStepHeightCompat.groundedContactRetreat(pendingGroundCorrection, normal, up));
+		Vector3d proposed = new Vector3d(center).add(motion).add(mtv).fma(pendingGroundCorrection, up);
+		if (!isStepClear(entity, bounds, orientation, baseline, proposed, accel, subLevel, pose)) {
+			motion.set(before);
+			return false;
+		}
+		return true;
+	}
+
+	/**
 	 * Validate the body's upward leg and subsequent horizontal leg in its own frame.
 	 * The caller supplies the ordinary, unstepped collision result as the base.
 	 * This avoids treating the step itself as a blockage on a diagonal swept box.
